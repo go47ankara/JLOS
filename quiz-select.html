@@ -16,6 +16,8 @@
     .level { display: block; font-size: 1.12rem; font-weight: 700; line-height: 1.35; }
     .description { display: block; margin-top: .22rem; font-size: .78rem; font-weight: 500; line-height: 1.4; }
     .arrow { font-size: 1.35rem; line-height: 1; flex: 0 0 auto; }
+    .quiz-button.advanced-plus { background: #226d5f; border: 1px solid #2f8674; }
+    .quiz-button.advanced-plus:hover, .quiz-button.advanced-plus:focus-visible { background: #19584c; }
     .quiz-button.expert { background: #173c49; border: 1px solid #377b8b; }
     .quiz-button.expert:hover, .quiz-button.expert:focus-visible { background: #245969; }
     @media (max-height: 650px) { body { padding: 1rem; } .subtitle { margin-bottom: 1rem; } nav { gap: .55rem; } .quiz-button { min-height: 3.6rem; } .back { margin-top: 1.25rem; } #user-info { margin-top: 1.25rem; } }
@@ -64,6 +66,10 @@
       </a>
       <a class="quiz-button" href="JLOS_prefecture_quiz_03_advanced.html">
         <span><span class="level">上級</span><span class="description">県名を見て、地図から探す</span></span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </a>
+      <a class="quiz-button advanced-plus" href="JLOS_prefecture_quiz_03plus.html">
+        <span><span class="level">上級プラス（Advanced Plus）</span><span class="description">漢字や読み方の条件から、複数の都道府県を探す</span></span>
         <span class="arrow" aria-hidden="true">›</span>
       </a>
       <a class="quiz-button expert" href="JLOS_prefecture_quiz_04_expert.html">
