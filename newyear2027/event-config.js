@@ -12,7 +12,7 @@
 const EVENT = Object.freeze({
   year: 2027,
   collection: "rankings",
-  start: "2026-12-29T00:00:00+03:00",
+  start: "2026-12-28T00:00:00+03:00",
   end: "2027-01-08T00:00:00+03:00",
   dates: "29 Aralık 2026 – 7 Ocak 2027",
   timezone: "Türkiye saati",
