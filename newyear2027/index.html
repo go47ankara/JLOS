@@ -43,4 +43,77 @@ async function connect(){if(connecting)return;connecting=true;$('retry').hidden=
 $('register').addEventListener('submit',async e=>{e.preventDefault();if(!ready||!fb||registering||eventState()!=='open')return;const nick=$('nickname').value.trim();if(!nick){$('nickname').focus();return}registering=true;$('join').disabled=true;try{const {fs,db,ref}=fb;await fs.runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())tx.set(ref,{name:nick,map:null,nameMode:null,registeredAt:fs.serverTimestamp()});else if(!snap.data().name)tx.update(ref,{name:nick,registeredAt:fs.serverTimestamp()})});location.href='quiz.html?v=3'}catch(e){console.error(e);$('message').textContent='Kayıt yapılamadı. Lütfen tekrar dene.';registering=false;refreshTime()}});
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.mode;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));renderRank()});
 $('retry').onclick=connect;$('heroDates').textContent=EVENT.dates;$('heroYear').textContent='YENİ YIL GELENEĞİ · '+EVENT.year;$('artYear').textContent=EVENT.year;$('footerYear').textContent='JLOS · '+(EVENT.year-1)+'–'+EVENT.year+' · 明けましておめでとうございます';document.title='JLOS | Yeni Yıl 24 İl Final Yarışması '+EVENT.year;refreshTime();setInterval(refreshTime,1000);connect();
+
+ ;(()=>{
+const C='newyear2027_messages';
+$('footerYear').insertAdjacentHTML('beforebegin',`
+<section class="panel ranking">
+<h2 class="section-title">💬 Yarışma mesaj panosu</h2>
+<p class="muted">Takma adınla mesaj yaz. Kişisel bilgi paylaşma.</p>
+<form id="mbForm">
+<label id="mbName">Mesajın</label>
+<textarea id="mbText" maxlength="280" rows="3" disabled style="width:100%;padding:12px;border:1px solid #bba98d;border-radius:9px;font:inherit;resize:vertical" placeholder="Mesajını yaz…"></textarea>
+<button class="primary" id="mbSend" disabled>Gönder</button>
+</form>
+<p class="muted" id="mbStatus">Bağlanılıyor…</p>
+<div id="mbList" style="max-height:480px;overflow:auto"></div>
+</section>`);
+let online=false,busy=false,admin=false,docs=[];
+const input=$('mbText'),send=$('mbSend'),status=$('mbStatus');
+function enable(){
+  input.disabled=!online||!own||busy;
+  send.disabled=input.disabled||!input.value.trim();
+  $('mbName').textContent=own?'Mesajın · '+own:'Mesajın';
+}
+function render(){
+  $('mbList').replaceChildren();
+  for(const doc of docs){
+    const d=doc.data(),p=document.createElement('article');
+    p.style.cssText='border-top:1px solid #eee4d0;padding:12px 0';
+    const title=document.createElement('strong');
+    title.textContent=d.name;
+    const time=document.createElement('small');
+    time.style.cssText='margin-left:10px;color:#796b60';
+    time.textContent=d.createdAt?.toDate().toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'})||'';
+    const body=document.createElement('p');
+    body.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0';
+    body.textContent=d.text;
+    p.append(title,time,body);
+    if(d.uid===fb.uid||admin){
+      const b=document.createElement('button');b.className='retry';b.textContent='Sil';
+      b.onclick=async()=>{if(confirm('Mesaj silinsin mi?'))try{await fb.fs.deleteDoc(doc.ref)}catch(e){status.textContent='Mesaj silinemedi.'}};
+      p.append(b);
+    }
+    $('mbList').append(p);
+  }
+}
+input.addEventListener('input',enable);
+$('mbForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(!online||!own||busy||!input.value.trim())return;
+  const text=input.value.trim();
+  busy=true;enable();
+  try{
+    const {fs,db,uid}=fb;
+    await fs.addDoc(fs.collection(db,C),{uid,name:own,text,createdAt:fs.serverTimestamp()});
+    input.value='';status.textContent='Mesaj gönderildi.';
+  }catch(e){status.textContent='Mesaj gönderilemedi.'}
+  finally{busy=false;enable()}
+};
+const timer=setInterval(()=>{
+  if(!ready||!fb)return;
+  clearInterval(timer);
+  const {fs,db,uid}=fb;
+  fs.onSnapshot(fs.query(fs.collection(db,C),fs.orderBy('createdAt','desc'),fs.limit(50)),snap=>{
+    const first=!online;
+    docs=snap.docs;online=true;
+    if(first)status.textContent=own?'Mesaj panosu hazır.':'Mesaj yazmak için önce yarışmaya katıl.';
+    render();enable();
+  },e=>{online=false;enable();status.textContent='Mesaj panosuna bağlanılamadı.'});
+  fs.onSnapshot(fs.doc(db,'newyear2027_board_admins',uid),snap=>{
+    admin=snap.exists()&&snap.data().active===true;render();
+  },()=>{admin=false;render()});
+},250);
+})();
+
 </script></body></html>
